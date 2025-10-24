@@ -78,11 +78,11 @@ const auth_get_register = (req, res) => {
 // POST: Handle registration
 const auth_post_register = async (req, res) => {
   try {
-    const { email, password, confirmPassword } = req.body;
+    const { email, password, confirmPassword, fullName } = req.body;
 
     // Validation
     if (!email || !password || !confirmPassword) {
-      req.flash('error', 'Please fill in all fields');
+      req.flash('error', 'Please fill in all required fields');
       return res.redirect('/auth/register');
     }
 
@@ -112,7 +112,9 @@ const auth_post_register = async (req, res) => {
     // Create new user
     const newUser = new User({
       email: email.toLowerCase(),
-      hashedPassword: password // Will be hashed by the pre-save hook
+      hashedPassword: password, // Will be hashed by the pre-save hook
+      fullName: fullName || '',
+      profilePhoto: req.file ? '/uploads/' + req.file.filename : '/img/profile.png'
     });
 
     await newUser.save();
@@ -154,9 +156,62 @@ const auth_get_dashboard = async (req, res) => {
       return res.redirect('/auth/login');
     }
 
+    // Get user statistics
+    const Customer = require('../models/customerSchema');
+    
+    const totalCustomers = await Customer.countDocuments({ userId: req.session.userId });
+    
+    const recentCustomers = await Customer.find({ userId: req.session.userId })
+      .sort({ createdAt: -1 })
+      .limit(5);
+    
+    // Gender distribution
+    const genderStats = await Customer.aggregate([
+      { $match: { userId: user._id } },
+      {
+        $group: {
+          _id: '$gender',
+          count: { $sum: 1 }
+        }
+      }
+    ]);
+    
+    // Country distribution
+    const countryStats = await Customer.aggregate([
+      { $match: { userId: user._id } },
+      {
+        $group: {
+          _id: '$country',
+          count: { $sum: 1 }
+        }
+      },
+      { $sort: { count: -1 } },
+      { $limit: 5 }
+    ]);
+    
+    // Average age
+    const ageStats = await Customer.aggregate([
+      { $match: { userId: user._id } },
+      {
+        $group: {
+          _id: null,
+          avgAge: { $avg: '$age' },
+          minAge: { $min: '$age' },
+          maxAge: { $max: '$age' }
+        }
+      }
+    ]);
+
     res.render('auth/dashboard', { 
       title: 'Dashboard',
       user: user,
+      stats: {
+        totalCustomers,
+        genderStats,
+        countryStats,
+        ageStats: ageStats[0] || { avgAge: 0, minAge: 0, maxAge: 0 }
+      },
+      recentCustomers,
       success: req.flash('success'),
       error: req.flash('error')
     });

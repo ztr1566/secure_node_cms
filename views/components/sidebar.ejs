@@ -58,6 +58,36 @@
                 <span class="sidebar-text"> Settings </span>
               </a>
             </li>
+
+            <% if (currentUser && currentUser.isAdmin) { %>
+            <li>
+              <hr class="my-2 border-secondary" />
+            </li>
+            <li>
+              <a href="/admin/dashboard" class="nav-link <%= status === 'admin-dashboard' ? 'active' : '' %> text-white">
+                <i class="bi bi-shield-lock me-2"></i>
+                <span class="sidebar-text"> Admin Dashboard </span>
+              </a>
+            </li>
+            <li>
+              <a href="/admin/users" class="nav-link <%= status === 'admin-users' ? 'active' : '' %> text-white">
+                <i class="bi bi-people me-2"></i>
+                <span class="sidebar-text"> Manage Users </span>
+              </a>
+            </li>
+            <li>
+              <a href="/admin/customers" class="nav-link <%= status === 'admin-customers' ? 'active' : '' %> text-white">
+                <i class="bi bi-person-lines-fill me-2"></i>
+                <span class="sidebar-text"> Manage Customers </span>
+              </a>
+            </li>
+            <li>
+              <a href="/admin/stats" class="nav-link <%= status === 'admin-stats' ? 'active' : '' %> text-white">
+                <i class="bi bi-bar-chart me-2"></i>
+                <span class="sidebar-text"> Statistics </span>
+              </a>
+            </li>
+            <% } %>
           </ul>
         </div>
 

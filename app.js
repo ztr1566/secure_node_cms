@@ -10,7 +10,8 @@ const flash = require('connect-flash');
 const allRoutes = require("./routes/allRouters");
 const authRoutes = require("./routes/authRoutes");
 const accountRoutes = require("./routes/accountRoutes");
-const { setUserLocals, isAuthenticated } = require('./middleware/authMiddleware');
+const adminRoutes = require("./routes/adminRoutes");
+const { setUserLocals, isAuthenticated, isAdmin } = require('./middleware/authMiddleware');
 const path = require("path");
 const livereload = require("livereload");
 
@@ -55,6 +56,9 @@ app.use('/auth', authRoutes);
 
 // Account routes (protected)
 app.use('/account', accountRoutes);
+
+// Admin routes (protected - admin only)
+app.use('/admin', isAdmin, adminRoutes);
 
 // Dashboard route (protected)
 const authController = require('./controllers/authController');
