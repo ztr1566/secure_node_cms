@@ -79,7 +79,7 @@ LiveReloadServer.server.once("connection", () => {
 });
 
 app.listen(port, () => {
-  console.log(`http://localhost:${port}`);
+  console.log(`http://0.0.0.0:${port}`);
 });
 
 // MongoDB Connection
